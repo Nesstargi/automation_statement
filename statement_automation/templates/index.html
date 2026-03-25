@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Statement Automation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    {% include "_loading_modal.html" %}
+    <main class="shell">
+      <section class="hero">
+        <p class="eyebrow">Statement Automation</p>
+        <h1>Загрузка заявлений в реестр через браузер</h1>
+      </section>
+
+      {% if error_message %}
+      <section class="alert">
+        <strong>Ошибка:</strong> {{ error_message }}
+      </section>
+      {% endif %}
+
+      <section class="card">
+        <form action="{{ url_for('process') }}" method="post" enctype="multipart/form-data" class="form-grid" data-async-submit data-loading-title="Обрабатываем PDF" data-loading-description="Сканируем страницы, распознаем текст и собираем Excel. Обычно это занимает от 20 секунд до пары минут.">
+          <label class="field">
+            <span>Профиль OCR</span>
+            <select name="ocr_mode">
+              {% for profile in ocr_profiles %}
+              <option value="{{ profile.code }}" {% if defaults.ocr_mode == profile.code %}selected{% endif %}>
+                {{ profile.label }}{% if profile.code == 'fast' %} (быстрее){% elif profile.code == 'turbo' %} (самый быстрый){% endif %}
+              </option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="field field-wide">
+            <span>PDF с заявлениями</span>
+            <input type="file" name="input_pdf" accept=".pdf" required>
+          </label>
+
+          <label class="field field-wide">
+            <span>Excel-шаблон реестра, если нужно заполнить ваш файл</span>
+            <input type="file" name="template_workbook" accept=".xlsx">
+          </label>
+
+          <div class="actions">
+            <button type="submit">Обработать файл</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card tips">
+        <h2>Что сейчас умеет интерфейс</h2>
+        <ul>
+          <li>Распознает сканы `life` и формирует реестр по полям `Ф.И.О.`, `Дата оформления`, `Номер телефона`, `Вид услуги`.</li>
+          <li>Если загрузить шаблон Excel, результат будет записан прямо в него.</li>
+        </ul>
+      </section>
+
+      {% if recent_runs %}
+      <section class="card">
+        <div class="section-head">
+          <h2>Последние результаты</h2>
+        </div>
+        <div class="recent-list">
+          {% for run in recent_runs %}
+          <a href="{{ url_for('result_page', run_id=run.id) }}" class="recent-link">{{ run.name }}</a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </main>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

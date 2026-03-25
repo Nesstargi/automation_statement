@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+*.pyc
+*.xlsx
+tmp_preview/
+artifacts/
+statement_automation.egg-info/
+tmp_live/
+tmp_merged/

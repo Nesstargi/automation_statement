@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Результат обработки</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    {% include "_loading_modal.html" %}
+    <main class="shell">
+      <section class="hero compact">
+        <p class="eyebrow">Готово</p>
+        <h1>Файл обработан</h1>
+        <p class="lead">
+          Режим: <strong>{{ mode }}</strong>. Страниц: <strong>{{ result.total_pages }}</strong>,
+          заявлений: <strong>{{ result.total_statements }}</strong>,
+          строк на проверку: <strong>{{ result.review_items }}</strong>,
+          профиль OCR: <strong>{{ ocr_mode_label }}</strong>.
+        </p>
+      </section>
+
+      {% if success_message %}
+      <section class="alert alert-success">
+        {{ success_message }}
+      </section>
+      {% endif %}
+
+      <section class="card action-strip">
+        <a class="button-link" href="{{ url_for('download', run_id=run_id) }}">Скачать {{ output_name }}</a>
+        <a class="button-link secondary" href="{{ url_for('index') }}">Загрузить еще один файл</a>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>{{ preview.title }}</h2>
+          {% if preview.editable %}
+          <p class="section-note">Проблемные строки можно поправить прямо здесь и пересобрать Excel без повторной загрузки PDF.</p>
+          {% endif %}
+        </div>
+        {% if preview.editable %}
+        <form action="{{ url_for('update_result', run_id=run_id) }}" method="post" data-async-submit data-loading-title="Сохраняем правки" data-loading-description="Пересобираем Excel из уже распознанных строк. Это заметно быстрее, чем повторная обработка PDF.">
+          <div class="table-wrap">
+            <table class="editable-table">
+              <thead>
+                <tr>
+                  <th>Стр.</th>
+                  <th>Ф.И.О.</th>
+                  <th>Дата оформления</th>
+                  <th>Номер телефона</th>
+                  <th>Вид услуги</th>
+                  <th>Проверка</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in preview.rows %}
+                <tr class="{% if row.has_issues %}is-warning{% endif %}">
+                  <td>
+                    {{ row.source_pages }}
+                    <input type="hidden" name="statement_id" value="{{ row.statement_id }}">
+                  </td>
+                  <td>
+                    <input type="text" name="client_name" value="{{ row.client_name }}" placeholder="Ф.И.О.">
+                  </td>
+                  <td>
+                    <input type="date" name="request_date" value="{{ row.request_date }}">
+                  </td>
+                  <td>
+                    <input type="text" name="phone" value="{{ row.phone }}" placeholder="37529...">
+                  </td>
+                  <td>
+                    <select name="service_type">
+                      {% for option in preview.service_options %}
+                      <option value="{{ option }}" {% if option == row.service_type %}selected{% endif %}>{{ option }}</option>
+                      {% endfor %}
+                    </select>
+                  </td>
+                  <td class="issue-cell">
+                    {% if row.has_issues %}
+                    <span class="issue-chip">Нужно проверить</span>
+                    <div class="issue-text">{{ row.issue_summary }}</div>
+                    {% else %}
+                    <span class="issue-chip ok">Ок</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="actions action-strip">
+            <button type="submit">Сохранить правки</button>
+            <a class="button-link secondary" href="{{ url_for('download', run_id=run_id) }}">Скачать текущий Excel</a>
+          </div>
+        </form>
+        {% else %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                {% for header in preview.headers %}
+                <th>{{ header }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in preview.rows %}
+              <tr>
+                {% for value in row %}
+                <td>{{ value }}</td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Проверка</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                {% for header in preview.review_headers %}
+                <th>{{ header }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in preview.review_rows %}
+              <tr>
+                {% for value in row %}
+                <td>{{ value }}</td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,77 @@
+{
+  "statement_start_patterns": [
+    "(?i)\\bзаявление\\b",
+    "(?i)\\bзаявка\\b"
+  ],
+  "required_fields": [
+    "client_name",
+    "contract_number",
+    "request_date"
+  ],
+  "excel_columns": [
+    "statement_id",
+    "service_code",
+    "service_type",
+    "client_name",
+    "contract_number",
+    "request_date",
+    "address",
+    "phone",
+    "amount",
+    "period",
+    "source_pages",
+    "confidence"
+  ],
+  "global_field_patterns": {
+    "client_name": [
+      "(?im)(?:фио|заявитель|клиент)\\s*[:\\-]?\\s*(?P<value>.+)"
+    ],
+    "contract_number": [
+      "(?im)(?:номер договора|договор|лицевой счет)\\s*[:№\\-]?\\s*(?P<value>[A-Za-zА-Яа-я0-9\\-/]+)"
+    ],
+    "request_date": [
+      "(?im)(?:дата заявления|дата)\\s*[:\\-]?\\s*(?P<value>\\d{2}\\.\\d{2}\\.\\d{4})"
+    ],
+    "address": [
+      "(?im)(?:адрес)\\s*[:\\-]?\\s*(?P<value>.+)"
+    ],
+    "phone": [
+      "(?im)(?:телефон|контактный телефон|моб\\. телефон)\\s*[:\\-]?\\s*(?P<value>[+()0-9\\-\\s]{6,})"
+    ],
+    "amount": [
+      "(?im)(?:сумма|стоимость)\\s*[:\\-]?\\s*(?P<value>[0-9\\s,\\.]+)"
+    ],
+    "period": [
+      "(?im)(?:период)\\s*[:\\-]?\\s*(?P<value>.+)"
+    ]
+  },
+  "service_types": {
+    "new_connection": {
+      "label": "Подключение",
+      "keywords": [
+        "подключение",
+        "подключить",
+        "новая услуга"
+      ],
+      "field_patterns": {}
+    },
+    "service_change": {
+      "label": "Изменение услуги",
+      "keywords": [
+        "изменение услуги",
+        "смена тарифа",
+        "изменить услугу"
+      ],
+      "field_patterns": {}
+    },
+    "termination": {
+      "label": "Отключение",
+      "keywords": [
+        "расторжение",
+        "отключение",
+        "прекращение услуги"
+      ],
+      "field_patterns": {}
+    }
+  }
+}

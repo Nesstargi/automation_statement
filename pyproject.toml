@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "statement-automation"
+version = "0.1.0"
+description = "MVP pipeline for extracting client statements from PDF and exporting them to Excel."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "Flask>=3.0.0",
+  "openpyxl>=3.1.2",
+  "pypdf>=4.2.0",
+]
+
+[project.optional-dependencies]
+ocr = [
+  "pdf2image>=1.17.0",
+  "pytesseract>=0.3.10",
+]
+scan = [
+  "easyocr>=1.7.2",
+  "pymupdf>=1.27.2",
+  "pillow>=12.1.1",
+]
+
+[tool.setuptools]
+packages = ["statement_automation"]
+
+[tool.setuptools.package-data]
+statement_automation = [
+  "templates/*.html",
+  "static/*.css",
+]
